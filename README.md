@@ -1,0 +1,171 @@
+# PaymentLens
+
+**Multi-Tenant, Multi-Rail Payment Observability & Audit Explorer**
+
+> ⚠️ Synthetic data demonstration. Not affiliated with Nymbus. Does not process real financial transactions.
+
+[![CI](https://github.com/YOUR_USERNAME/paymentlens/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/paymentlens/actions/workflows/ci.yml)
+
+---
+
+## What it is
+
+PaymentLens is a read-only payment observability application that helps financial institution operations teams investigate failed or delayed transactions, understand payment lifecycle events, and determine appropriate next actions — all from a single interface.
+
+**Core workflow:** Select a tenant → Find a transaction → Open the detail → Read the audit timeline → Read the failure explanation and recommended action.
+
+---
+
+## The problem
+
+When a payment fails, an operations analyst may need to search multiple systems to understand what happened, what state the payment is in, and what to do next. PaymentLens centralizes that information: chronological audit events, deterministic failure explanations, and concrete recommended actions — in one screen.
+
+---
+
+## Target users
+
+- **Payment operations analyst** — primary. Investigates failed or delayed transactions.
+- **Customer support representative** — secondary. Needs accurate status to communicate with customers.
+- **Compliance analyst** — secondary. Reviews chronological transaction history.
+
+---
+
+## Features
+
+| Feature | Status |
+|---|---|
+| Multi-tenant views (Harbor Bank, Summit Credit Union, Meridian Bank) | ✅ |
+| Four payment rails (ACH, Wire, RTP, FedNow) | ✅ |
+| Dashboard metrics (total, settled volume, settlement rate, failed count) | ✅ |
+| Rail activity chart (Recharts) | ✅ |
+| Search and filter (tenant, rail, status, free text) | ✅ |
+| Paginated transaction table | ✅ |
+| Transaction detail drawer | ✅ |
+| Chronological audit timeline | ✅ |
+| Failure explanations and recommended actions (7 error codes) | ✅ |
+| Unknown error code fallback | ✅ |
+| Loading, error, and empty states | ✅ |
+| CSV export | ✅ |
+| Server-side tenant scoping on all API routes | ✅ |
+| Zod validation on all API inputs | ✅ |
+
+---
+
+## Local setup
+
+**Requirements:** Node.js 20+, npm
+
+```bash
+git clone https://github.com/YOUR_USERNAME/paymentlens.git
+cd paymentlens
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+### Quality gates
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript strict mode
+npm test           # Vitest (39 tests)
+npm run build      # Production build
+```
+
+---
+
+## API overview
+
+All endpoints are read-only (GET only). Zod validates all query parameters. Tenant scope is enforced server-side on every request.
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | Application health + data check |
+| `GET /api/tenants` | List all tenants |
+| `GET /api/metrics?tenantId=harbor-bank` | Metrics scoped to tenant |
+| `GET /api/payments?tenantId=harbor-bank&rail=ACH&status=FAILED&search=PAY&page=1&limit=20` | Paginated, filtered payment list |
+| `GET /api/payments/PAY-0026?tenantId=harbor-bank` | Payment detail + audit events + failure explanation |
+
+**Error shape:**
+```json
+{ "error": { "code": "NOT_FOUND", "message": "...", "requestId": "uuid" } }
+```
+
+A payment requested under the wrong tenant returns `404`, not data.
+
+---
+
+## Data model
+
+```ts
+type PaymentStatus = "PENDING" | "SETTLED" | "FAILED";
+type PaymentRail   = "ACH" | "WIRE" | "RTP" | "FEDNOW";
+type ErrorCode     = "INSUFFICIENT_FUNDS" | "INVALID_BENEFICIARY" | "RAIL_UNAVAILABLE"
+                   | "VALIDATION_FAILED" | "DUPLICATE_REFERENCE" | "PROCESSING_TIMEOUT"
+                   | "UNKNOWN_ERROR";
+```
+
+Amounts stored as integer cents (`amountMinor`). All timestamps UTC ISO 8601. 100 synthetic payments across 3 tenants: 75 settled, 15 pending, 10 failed.
+
+---
+
+## Product and engineering decisions
+
+| Decision | Reasoning |
+|---|---|
+| Read-only application | Prevents accidental payment execution. The core user problem is investigation, not execution. |
+| Synthetic JSON data | Zero infrastructure, fully reproducible, deterministic for testing. |
+| Deterministic failure rules | An LLM could generate plausible but inaccurate financial explanations. Rule-based mappings are testable and trustworthy. |
+| Integer monetary values | Prevents floating-point rounding errors in financial calculations. |
+| Server-side tenant scoping | Demonstrates correct service boundary pattern. Cross-tenant queries return 404. |
+| No external API | Adding an external API would introduce network dependency and infrastructure risk without improving the core investigation workflow. The assessment says "if it makes sense" — for synthetic data, it doesn't. See ADR-007 in `docs/decisions.md`. |
+| Next.js App Router | Frontend and API in one project. Vercel deployment requires no configuration. |
+| Zod validation | Runtime type safety at every API boundary. Invalid inputs fail fast with clear errors. |
+
+Full ADRs: [`docs/decisions.md`](docs/decisions.md)
+
+---
+
+## Security and known limitations
+
+| Limitation | Impact | Future solution |
+|---|---|---|
+| No authentication | Any user can select any tenant | Identity provider + RBAC |
+| Logical tenant filtering | Not production-grade isolation | Authenticated tenant claims |
+| Synthetic data only | Cannot demonstrate real processing | Authorized sandbox API integration |
+| No tamper-evident audit log | Not compliance-grade | Append-only immutable storage |
+| Simplified error codes | App-level codes, not rail-specific | Rail-specific return/reject codes |
+
+This application is **not** PCI DSS compliant, SOC 2 certified, or suitable for production financial use.
+
+---
+
+## Kiro spec-driven workflow
+
+This project was built using Kiro's spec-driven workflow:
+
+- **Requirements:** `.kiro/specs/payment-observability/requirements.md` — 21 functional requirements in EARS syntax
+- **Design:** `.kiro/specs/payment-observability/design.md` — data model, API contracts, component architecture
+- **Tasks:** `.kiro/specs/payment-observability/tasks.md` — 12 incremental implementation tasks
+
+AI collaboration history: [`docs/collaboration/history.md`](docs/collaboration/history.md)
+
+---
+
+## Future improvements
+
+- Authentication and role-based access control
+- Wire and FedNow rail-specific lifecycle details
+- URL-based filter state (shareable investigation links)
+- Live payment event ingestion via webhook
+- Rail-specific ACH return codes (R01, R02, R10) and RTP reject codes (ISO 20022)
+- Multi-currency support
+- Stale payment alerts (payments pending beyond expected settlement window)
+- Keyboard navigation throughout the transaction table
+
+---
+
+## Disclaimer
+
+PaymentLens is an independent demonstration application built with synthetic data for a product engineering assessment. It is not affiliated with Nymbus, does not connect to any banking infrastructure, and does not process real financial transactions. All institution names, payment IDs, and counterparty names are fictional.

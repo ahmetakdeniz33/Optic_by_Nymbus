@@ -1,0 +1,17 @@
+[
+  {
+    "tenantId": "harbor-bank",
+    "name": "Harbor Bank",
+    "institutionType": "BANK"
+  },
+  {
+    "tenantId": "summit-credit-union",
+    "name": "Summit Credit Union",
+    "institutionType": "CREDIT_UNION"
+  },
+  {
+    "tenantId": "meridian-bank",
+    "name": "Meridian Bank",
+    "institutionType": "BANK"
+  }
+]

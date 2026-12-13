@@ -1,0 +1,9 @@
+{
+  "hooks": [
+    {
+      "name": "Capture collaboration context on file save",
+      "event": "file_save",
+      "prompt": "A file was saved during PaymentLens development. Append a brief collaboration entry to docs/collaboration/history.md with: current UTC timestamp, the file path that was saved, a one-sentence description of what changed and why, and any product or technical decision it represents. Keep each entry under 5 lines. Do not fabricate decisions — only record what actually happened in this session."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+
+> paymentlens@1.0.0 build
+> next build
+
+  ▲ Next.js 14.2.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/8) ...
+   Generating static pages (2/8) 
+   Generating static pages (4/8) 
+   Generating static pages (6/8) 
+ ✓ Generating static pages (8/8)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    105 kB          192 kB
+├ ○ /_not-found                          873 B          88.1 kB
+├ ○ /api/health                          0 B                0 B
+├ ƒ /api/metrics                         0 B                0 B
+├ ƒ /api/payments                        0 B                0 B
+├ ƒ /api/payments/[id]                   0 B                0 B
+└ ○ /api/tenants                         0 B                0 B
++ First Load JS shared by all            87.2 kB
+  ├ chunks/117-d0d6e0d2bf1c717d.js       31.6 kB
+  ├ chunks/fd9d1056-f944e6638cb692dc.js  53.6 kB
+  └ other shared chunks (total)          2 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
