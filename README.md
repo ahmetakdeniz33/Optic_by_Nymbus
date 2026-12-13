@@ -56,8 +56,8 @@ When a payment fails, an operations analyst may need to search multiple systems 
 **Requirements:** Node.js 20+, npm
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/paymentlens.git
-cd paymentlens
+git clone https://github.com/ahmetakdeniz33/Optic_by_Nymbus.git
+cd Optic_by_Nymbus
 npm ci
 npm run dev
 ```
