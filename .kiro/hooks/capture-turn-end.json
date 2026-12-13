@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Capture end of each agent turn",
+      "trigger": "Stop",
+      "timeout": 15,
+      "description": "When the agent finishes a turn, appends the raw Kiro session payload to docs/collaboration/session-log.jsonl.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/capture-collaboration.mjs Stop"
+      }
+    }
+  ]
+}

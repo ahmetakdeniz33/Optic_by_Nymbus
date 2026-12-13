@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Capture user prompts to collaboration log",
+      "trigger": "UserPromptSubmit",
+      "timeout": 15,
+      "description": "On every user prompt, appends the raw Kiro session payload to docs/collaboration/session-log.jsonl.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/capture-collaboration.mjs UserPromptSubmit"
+      }
+    }
+  ]
+}

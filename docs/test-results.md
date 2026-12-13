@@ -34,6 +34,10 @@ Results from commands actually executed on the development machine (Windows, Nod
 | `GET /api/payments/PAY-0026?tenantId=harbor-bank` | 5 events, INSUFFICIENT_FUNDS |
 | `GET /api/payments/PAY-0026?tenantId=meridian-bank` | 404 |
 
+## Collaboration capture script
+
+`scripts/capture-collaboration.mjs` was run with sample input (output redirected to a temporary file): a valid JSON payload, non-JSON input, and empty input each produced one correctly formed JSONL line, and none of them failed. The two hooks were created with Kiro's hook tool and activate on the next session start. Capture in a live Kiro session is not yet confirmed (see below).
+
 ## Not yet verified
 
 - Visual and interaction review of the UI in a browser (layout, drawer, filters, export download).
