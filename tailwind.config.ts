@@ -9,12 +9,14 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          bg: "#0F0F1A",
-          surface: "#1A1A2E",
-          "surface-2": "#252540",
-          accent: "#E91E8C",
-          "accent-hover": "#C2185B",
-          border: "#2E2E4A",
+          bg: "#07072F",
+          surface: "#0E0E3D",
+          "surface-2": "#16164A",
+          accent: "#F20D65",
+          "accent-hover": "#A80050",
+          "accent-2": "#FF174F",
+          highlight: "#FF91A9",
+          border: "#1E1E5A",
           "text-primary": "#FFFFFF",
           "text-secondary": "#94A3B8",
         },

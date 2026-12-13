@@ -55,19 +55,19 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Pr
     <>
       <div className="fixed inset-0 bg-black/60 z-40" onClick={onClose} aria-hidden="true" />
       <aside
-        className="fixed inset-y-0 right-0 w-full max-w-xl bg-[#1A1A2E] border-l border-[#2E2E4A] z-50 flex flex-col overflow-hidden"
+        className="fixed inset-y-0 right-0 w-full max-w-xl bg-[#0E0E3D] border-l border-[#1E1E5A] z-50 flex flex-col overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Payment detail"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#2E2E4A] shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1E1E5A] shrink-0">
           <div>
             <h2 className="text-white font-semibold text-sm font-mono">{paymentId}</h2>
             <p className="text-[#94A3B8] text-xs mt-0.5">Payment Detail</p>
           </div>
           <button
             onClick={onClose}
-            className="text-[#94A3B8] hover:text-white p-1 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E91E8C]"
+            className="text-[#94A3B8] hover:text-white p-1 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F20D65]"
             aria-label="Close payment detail"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

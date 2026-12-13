@@ -10,7 +10,7 @@ export default function FeedbackState({ type, message, onRetry }: Props) {
   if (type === "loading") {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-3" role="status" aria-label="Loading">
-        <div className="w-8 h-8 border-2 border-[#2E2E4A] border-t-[#E91E8C] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#1E1E5A] border-t-[#F20D65] rounded-full animate-spin" />
         <p className="text-[#94A3B8] text-sm">Loading...</p>
       </div>
     );
@@ -31,7 +31,7 @@ export default function FeedbackState({ type, message, onRetry }: Props) {
         {onRetry && (
           <button
             onClick={onRetry}
-            className="px-4 py-2 text-sm bg-[#E91E8C] text-white rounded hover:bg-[#C2185B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E91E8C]"
+            className="px-4 py-2 text-sm bg-[#F20D65] text-white rounded hover:bg-[#A80050] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F20D65]"
           >
             Retry
           </button>
@@ -42,7 +42,7 @@ export default function FeedbackState({ type, message, onRetry }: Props) {
 
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-3">
-      <div className="w-10 h-10 rounded-full bg-[#252540] flex items-center justify-center">
+      <div className="w-10 h-10 rounded-full bg-[#16164A] flex items-center justify-center">
         <svg className="w-5 h-5 text-[#94A3B8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m2 0a8 8 0 11-16 0 8 8 0 0116 0z" />
         </svg>

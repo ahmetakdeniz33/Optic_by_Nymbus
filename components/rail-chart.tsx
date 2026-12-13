@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import type { Payment } from "@/lib/types";
 
 const RAIL_COLORS: Record<string, string> = {
-  ACH: "#E91E8C",
+  ACH: "#F20D65",
   WIRE: "#7C3AED",
   RTP: "#0EA5E9",
   FEDNOW: "#10B981",
@@ -24,7 +24,7 @@ export default function RailChart({ payments }: Props) {
   }));
 
   return (
-    <div className="bg-[#1A1A2E] border border-[#2E2E4A] rounded-lg p-4">
+    <div className="bg-[#0E0E3D] border border-[#1E1E5A] rounded-lg p-4">
       <h2 className="text-[#94A3B8] text-xs font-medium uppercase tracking-wider mb-4">
         Payment Activity by Rail
       </h2>
@@ -33,8 +33,8 @@ export default function RailChart({ payments }: Props) {
           <XAxis dataKey="rail" tick={{ fill: "#94A3B8", fontSize: 11 }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fill: "#94A3B8", fontSize: 11 }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ backgroundColor: "#252540", border: "1px solid #2E2E4A", borderRadius: 6, color: "#fff", fontSize: 12 }}
-            cursor={{ fill: "#2E2E4A" }}
+            contentStyle={{ backgroundColor: "#16164A", border: "1px solid #1E1E5A", borderRadius: 6, color: "#fff", fontSize: 12 }}
+            cursor={{ fill: "#1E1E5A" }}
           />
           <Bar dataKey="settled" name="Settled" stackId="a" fill="#10B981" radius={[0, 0, 0, 0]} />
           <Bar dataKey="pending" name="Pending" stackId="a" fill="#F59E0B" />

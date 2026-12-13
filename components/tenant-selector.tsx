@@ -18,7 +18,7 @@ export default function TenantSelector({ tenants, value, onChange }: Props) {
         id="tenant-select"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-[#1A1A2E] border border-[#2E2E4A] text-white text-sm rounded px-3 py-1.5 focus:outline-none focus:border-[#E91E8C] cursor-pointer"
+        className="bg-[#0E0E3D] border border-[#1E1E5A] text-white text-sm rounded px-3 py-1.5 focus:outline-none focus:border-[#F20D65] cursor-pointer"
       >
         <option value="all">All Institutions</option>
         {tenants.map((t) => (

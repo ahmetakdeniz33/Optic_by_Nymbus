@@ -6,7 +6,7 @@ import FeedbackState from "./feedback-state";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
 const RAIL_BADGE: Record<string, string> = {
-  ACH: "bg-[#E91E8C]/10 text-[#E91E8C] border border-[#E91E8C]/30",
+  ACH: "bg-[#F20D65]/10 text-[#F20D65] border border-[#F20D65]/30",
   WIRE: "bg-purple-900/30 text-purple-400 border border-purple-700/30",
   RTP: "bg-sky-900/30 text-sky-400 border border-sky-700/30",
   FEDNOW: "bg-emerald-900/30 text-emerald-400 border border-emerald-700/30",
@@ -31,10 +31,10 @@ export default function PaymentTable({ payments, selectedId, onSelect, page, tot
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-lg border border-[#2E2E4A]">
+      <div className="overflow-x-auto rounded-lg border border-[#1E1E5A]">
         <table className="w-full text-sm" role="grid" aria-label="Payment transactions">
           <thead>
-            <tr className="border-b border-[#2E2E4A] bg-[#252540]">
+            <tr className="border-b border-[#1E1E5A] bg-[#16164A]">
               {["Payment ID", "Rail", "Counterparty", "Amount", "Status", "Created"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left text-xs font-medium text-[#94A3B8] uppercase tracking-wider">
                   {h}
@@ -47,7 +47,7 @@ export default function PaymentTable({ payments, selectedId, onSelect, page, tot
               <tr
                 key={p.paymentId}
                 onClick={() => onSelect(p.paymentId)}
-                className={`border-b border-[#2E2E4A] cursor-pointer transition-colors hover:bg-[#252540] ${selectedId === p.paymentId ? "bg-[#252540] border-l-2 border-l-[#E91E8C]" : ""}`}
+                className={`border-b border-[#1E1E5A] cursor-pointer transition-colors hover:bg-[#16164A] ${selectedId === p.paymentId ? "bg-[#16164A] border-l-2 border-l-[#F20D65]" : ""}`}
                 role="row"
                 tabIndex={0}
                 onKeyDown={(e) => e.key === "Enter" && onSelect(p.paymentId)}
@@ -70,10 +70,10 @@ export default function PaymentTable({ payments, selectedId, onSelect, page, tot
         <div className="flex items-center justify-between mt-3 text-xs text-[#94A3B8]">
           <span>Showing {((page - 1) * limit) + 1}–{Math.min(page * limit, total)} of {total}</span>
           <div className="flex gap-1">
-            <button onClick={() => onPage(page - 1)} disabled={page === 1} className="px-3 py-1 rounded border border-[#2E2E4A] hover:border-[#E91E8C] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+            <button onClick={() => onPage(page - 1)} disabled={page === 1} className="px-3 py-1 rounded border border-[#1E1E5A] hover:border-[#F20D65] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
               Previous
             </button>
-            <button onClick={() => onPage(page + 1)} disabled={page === totalPages} className="px-3 py-1 rounded border border-[#2E2E4A] hover:border-[#E91E8C] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
+            <button onClick={() => onPage(page + 1)} disabled={page === totalPages} className="px-3 py-1 rounded border border-[#1E1E5A] hover:border-[#F20D65] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">
               Next
             </button>
           </div>
