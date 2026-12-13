@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { PaymentDetail } from "@/lib/types";
 import StatusBadge from "./status-badge";
 import AuditTimeline from "./audit-timeline";
@@ -29,22 +29,41 @@ interface Props {
 }
 
 export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Props) {
-  const [data, setData] = React.useState<PaymentDetail | null>(null);
-  const [loading, setLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [data, setData] = useState<PaymentDetail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!paymentId) { setData(null); return; }
-    setLoading(true); setError(null);
-    fetch(`/api/payments/${paymentId}?tenantId=${tenantId}`)
-      .then((r) => r.ok ? r.json() : Promise.reject(r.statusText))
-      .then(setData)
-      .catch(() => setError("Unable to load payment details."))
-      .finally(() => setLoading(false));
-  }, [paymentId, tenantId]);
+    if (!paymentId) {
+      setData(null);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    setData(null);
+    setLoading(true);
+    setError(null);
+    fetch(`/api/payments/${encodeURIComponent(paymentId)}?tenantId=${encodeURIComponent(tenantId)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: PaymentDetail) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Unable to load payment details.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [paymentId, tenantId, reloadKey]);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
   }, [onClose]);
@@ -78,44 +97,48 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Pr
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {loading && <FeedbackState type="loading" />}
-          {error && <FeedbackState type="error" message={error} onRetry={() => setData(null)} />}
+          {error && <FeedbackState type="error" message={error} onRetry={() => setReloadKey((k) => k + 1)} />}
           {data && (
             <>
               <div className="grid grid-cols-2 gap-3 text-xs">
-                {[
-                  ["Status", <StatusBadge key="s" status={data.payment.status} />],
-                  ["Rail", <span key="r" className="text-white">{RAIL_LABELS[data.payment.rail] ?? data.payment.rail}</span>],
-                  ["Amount", <span key="a" className="text-white font-semibold tabular-nums">{formatCurrency(data.payment.amountMinor)}</span>],
-                  ["Institution", <span key="i" className="text-white">{data.payment.tenantId}</span>],
-                  ["Created", <span key="c" className="text-white">{formatDateTime(data.payment.createdAt)}</span>],
-                  ["Updated", <span key="u" className="text-white">{formatDateTime(data.payment.updatedAt)}</span>],
-                  ["Counterparty", <span key="cp" className="text-white">{data.payment.counterpartyName}</span>],
-                  ["Error Code", <span key="ec" className={data.payment.errorCode ? "text-red-400 font-mono" : "text-[#94A3B8]"}>{data.payment.errorCode ?? "None"}</span>],
-                ].map(([label, value]) => (
-                  <div key={String(label)}>
-                    <p className="text-[#94A3B8] uppercase tracking-wider text-xs mb-0.5">{label}</p>
-                    <div>{value}</div>
-                  </div>
-                ))}
+                <Field label="Status">
+                  <StatusBadge status={data.payment.status} />
+                </Field>
+                <Field label="Rail">
+                  <span className="text-white">{RAIL_LABELS[data.payment.rail] ?? data.payment.rail}</span>
+                </Field>
+                <Field label="Amount">
+                  <span className="text-white font-semibold tabular-nums">{formatCurrency(data.payment.amountMinor)}</span>
+                </Field>
+                <Field label="Institution">
+                  <span className="text-white">{data.payment.tenantId}</span>
+                </Field>
+                <Field label="Created">
+                  <span className="text-white">{formatDateTime(data.payment.createdAt)}</span>
+                </Field>
+                <Field label="Updated">
+                  <span className="text-white">{formatDateTime(data.payment.updatedAt)}</span>
+                </Field>
+                <Field label="Counterparty">
+                  <span className="text-white">{data.payment.counterpartyName}</span>
+                </Field>
+                <Field label="Error Code">
+                  <span className={data.payment.errorCode ? "text-[#FF91A9] font-mono" : "text-[#94A3B8]"}>
+                    {data.payment.errorCode ?? "None"}
+                  </span>
+                </Field>
               </div>
 
               {data.payment.status === "PENDING" && (
                 <div className="border border-amber-700/50 rounded-lg bg-amber-900/20 p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <svg className="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <p className="text-amber-400 text-sm font-semibold">What happens next?</p>
-                  </div>
+                  <p className="text-amber-400 text-sm font-semibold mb-2">What happens next?</p>
                   <p className="text-xs text-[#94A3B8]">
                     {PENDING_CONTEXT[data.payment.rail] ?? "This payment is pending processing."}
                   </p>
                 </div>
               )}
 
-              {data.failureExplanation && (
-                <FailurePanel explanation={data.failureExplanation} />
-              )}
+              {data.failureExplanation && <FailurePanel explanation={data.failureExplanation} />}
 
               <div>
                 <h3 className="text-[#94A3B8] text-xs font-medium uppercase tracking-wider mb-3">Audit Timeline</h3>
@@ -129,4 +152,11 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Pr
   );
 }
 
-import React from "react";
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-[#94A3B8] uppercase tracking-wider text-xs mb-0.5">{label}</p>
+      <div>{children}</div>
+    </div>
+  );
+}

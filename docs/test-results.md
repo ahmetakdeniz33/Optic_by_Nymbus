@@ -1,0 +1,34 @@
+# Test Results
+
+Results from commands actually executed on the development machine (Windows, Node v26.15.0, npm 11.21.3).
+
+| Gate | Command | Result |
+|---|---|---|
+| Unit and integrity tests | `npm test` | 5 files, 145 tests passed |
+| Type check | `npm run typecheck` | No errors |
+| Lint | `npm run lint` | No ESLint warnings or errors |
+| Production build | `npm run build` | Succeeded, 8 routes generated |
+
+## API smoke test (production build, `npm run start`)
+
+| Request | Expected | Observed |
+|---|---|---|
+| `GET /api/health` | 200, status ok | ok, 100 payments, 445 audit events, 3 tenants |
+| `GET /api/metrics?tenantId=all` | 100 total, 75/15/10 | 100 total, 75 settled, 15 pending, 10 failed, rate 0.75 |
+| `GET /api/payments/PAY-0026?tenantId=harbor-bank` | Failed payment with ordered timeline | INITIATED, VALIDATED, ROUTED, SUBMITTED, FAILED; INSUFFICIENT_FUNDS |
+| `GET /api/payments/PAY-0089?tenantId=meridian-bank` | Unknown-error fallback | UNKNOWN_ERROR explanation |
+| `GET /api/payments/PAY-0026?tenantId=meridian-bank` | 404 (cross-tenant) | 404 |
+| `GET /api/payments/DOES-NOT-EXIST?tenantId=harbor-bank` | 404 | 404 |
+| `GET /api/payments?tenantId=all&rail=INVALID` | 400 | 400 |
+| `GET /api/payments?tenantId=all&limit=-1` | 400 | 400 |
+| `GET /api/payments` (no tenant) | 400 | 400 |
+| `GET /` | 200 | 200 |
+
+## Not yet verified
+
+- Visual and interaction review of the UI in a browser (layout, drawer, filters, export download).
+- Keyboard and accessibility checks (TC-026).
+- Responsive layout at tablet width.
+- Collaboration hook capture (TC-031).
+- Live Vercel deployment checks.
+- Fresh-clone install (`npm ci` from a clean checkout).

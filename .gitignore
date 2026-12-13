@@ -39,3 +39,6 @@ build-err.txt
 test-out.txt
 test-err.txt
 install-log.txt
+gate-*.txt
+gen-*.txt
+smoke-out.txt

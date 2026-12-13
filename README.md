@@ -69,9 +69,17 @@ Open [http://localhost:3000](http://localhost:3000)
 ```bash
 npm run lint       # ESLint
 npm run typecheck  # TypeScript strict mode
-npm test           # Vitest (39 tests)
+npm test           # Vitest (145 tests, including seed-data integrity checks)
 npm run build      # Production build
 ```
+
+Seed audit events are generated from `data/payments.json` so status, error code and timeline always agree:
+
+```bash
+npm run seed:audit
+```
+
+Executed results are recorded in [`docs/test-results.md`](docs/test-results.md).
 
 ---
 

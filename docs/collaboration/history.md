@@ -1,7 +1,6 @@
 # PaymentLens — AI Collaboration History
 
-This file is automatically appended by the Kiro collaboration hook on every file save.
-It captures real-time development decisions, not a post-hoc summary.
+**Provenance note.** Entries 001–005 below were written by the AI assistant partway through the build, not captured by the hook, so treat them as a summary of decisions made in the session. The Kiro hook in `.kiro/hooks/collaboration-capture.json` is configured to append entries on file save. Its output has not yet been verified. The full Kiro session transcript should be exported into this folder as the primary record.
 
 ---
 
