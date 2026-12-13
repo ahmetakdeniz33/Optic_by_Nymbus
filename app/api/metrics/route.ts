@@ -22,6 +22,6 @@ export async function GET(req: NextRequest) {
     const metrics = calculateMetrics(scoped);
     return Response.json(metrics);
   } catch {
-    return internalError();
+    return internalError("/api/metrics");
   }
 }

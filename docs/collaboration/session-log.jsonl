@@ -1,0 +1,2 @@
+{"capturedAt":"2026-12-13T07:45:12.283Z","trigger":"Stop","payload":{"session_id":"sess_9b818106-642b-4b7d-8f74-ba9747cc970b","hook_event_name":"Stop","cwd":"c:\\Users\\akden\\OneDrive\\PaymentHub-Lite"}}
+{"capturedAt":"2026-12-13T07:46:27.166Z","trigger":"UserPromptSubmit","payload":{"session_id":"sess_9b818106-642b-4b7d-8f74-ba9747cc970b","hook_event_name":"UserPromptSubmit","cwd":"c:\\Users\\akden\\OneDrive\\PaymentHub-Lite","prompt":"finish items 1-2-3-4"}}

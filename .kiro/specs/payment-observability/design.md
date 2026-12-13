@@ -1,268 +1,132 @@
 # PaymentLens — Technical Design
 
+## Overview
+
+A single Next.js 14 App Router application. Route handlers under `app/api` expose read-only JSON endpoints. They validate input with Zod, enforce tenant scope, and call pure functions in `lib/` that read typed JSON fixtures. The client page fetches those endpoints. There is no database and no external service.
+
+```
+Browser (app/page.tsx, components/)
+   │  fetch
+   ▼
+Route handlers (app/api/*)      validate (Zod) → scope tenant → call lib → shape response / error
+   │
+   ▼
+lib/ (payments, metrics, audit, failure-rules, export)   pure functions, no I/O
+   │
+   ▼
+lib/seed.ts → data/*.json       tenants, payments, audit events (deterministic fixtures)
+```
+
 ## Stack
 
 | Concern | Choice | Reason |
 |---|---|---|
-| Framework | Next.js 14 App Router | File-based routing, API routes, RSC |
-| Language | TypeScript 5, strict mode | NFR-009 |
-| Styling | Tailwind CSS 3 + custom tokens | Dark fintech design system |
-| Charts | Recharts | Rail activity bar chart |
-| Validation | Zod | NFR-004: runtime API input validation |
-| Data | Local JSON imported in lib/seed.ts | NFR-014: no external services |
-| Testing | Vitest + React Testing Library | Fast, ESM-native |
+| Framework | Next.js 14.2 App Router | UI and API in one deployable project |
+| Language | TypeScript, strict | NFR-009 |
+| Styling | Tailwind CSS with the Optic palette | Consistent dark theme |
+| Charts | Recharts | Rail activity chart |
+| Validation | Zod | NFR-004 |
+| Data | JSON fixtures | NFR-016, NFR-017 |
+| Tests | Vitest | Fast unit tests of pure logic |
+| CI / hosting | GitHub Actions / Vercel | Lint, typecheck, test and build on every push |
 
----
+## Data model (`lib/types.ts`)
 
-## Data Model (`lib/types.ts`)
+- `PaymentRail`: `ACH | WIRE | RTP | FEDNOW`
+- `PaymentStatus`: `PENDING | SETTLED | FAILED`
+- `ErrorCode`: `INSUFFICIENT_FUNDS | INVALID_BENEFICIARY | RAIL_UNAVAILABLE | VALIDATION_FAILED | DUPLICATE_REFERENCE | PROCESSING_TIMEOUT | UNKNOWN_ERROR`. These are application-level synthetic codes, not official ACH, RTP, FedNow or wire network codes.
+- `Payment`: `paymentId`, `tenantId`, `rail`, `amountMinor` (integer cents), `currency` ("USD"), `status`, `counterpartyName`, `createdAt`, `updatedAt` (UTC ISO 8601), `errorCode | null`.
+- `AuditEvent`: `eventId`, `paymentId`, `eventType`, `timestamp`, `source`, `message`, optional `errorCode`.
+- `FailureExplanation`: `code`, `title`, `description`, `recommendedAction`.
+- `Metrics`, `PaginatedPayments`, `PaymentDetail` (payment, audit events, failure explanation or null).
 
-```ts
-export type PaymentRail = "ACH" | "WIRE" | "RTP" | "FEDNOW";
-export type PaymentStatus = "PENDING" | "SETTLED" | "FAILED";
-export type InstitutionType = "BANK" | "CREDIT_UNION";
+Money is stored as integer cents and formatted only at the display edge. Timestamps are stored in UTC and displayed in the viewer's local time with a zone label.
 
-export type ErrorCode =
-  | "INSUFFICIENT_FUNDS"
-  | "INVALID_BENEFICIARY"
-  | "RAIL_UNAVAILABLE"
-  | "VALIDATION_FAILED"
-  | "DUPLICATE_REFERENCE"
-  | "PROCESSING_TIMEOUT"
-  | "UNKNOWN_ERROR";
+## Seed data
 
-export interface Tenant {
-  tenantId: string;       // e.g. "harbor-bank"
-  name: string;           // e.g. "Harbor Bank"
-  institutionType: InstitutionType;
-}
+- 3 tenants: Harbor Bank (35 payments), Summit Credit Union (30), Meridian Bank (35).
+- 100 payments: 75 settled, 15 pending, 10 failed.
+- Rails: ACH 37, Wire 17, RTP 23, FedNow 23.
+- The 10 failed payments cover all 7 error codes (INSUFFICIENT_FUNDS 3, RAIL_UNAVAILABLE 2, one each of the others).
+- Audit events are generated, not hand-written: `npm run seed:audit` runs `scripts/generate-audit-events.mjs`, which builds every payment's lifecycle from its record and fails if any timeline would be out of order.
 
-export interface Payment {
-  paymentId: string;      // e.g. "PAY-1001"
-  tenantId: string;
-  rail: PaymentRail;
-  amountMinor: number;    // integer cents
-  currency: "USD";
-  status: PaymentStatus;
-  counterpartyName: string;
-  createdAt: string;      // ISO 8601 UTC
-  updatedAt: string;      // ISO 8601 UTC
-  errorCode: ErrorCode | null;
-}
+Lifecycle by rail:
+- RTP and FedNow: INITIATED, VALIDATED, ROUTED, then the terminal event, all within seconds.
+- ACH and Wire: INITIATED, VALIDATED, ROUTED, SUBMITTED, then the terminal event. ACH terminates the next business morning, Wire within an hour.
+- Pending: INITIATED, VALIDATED, ROUTED, PENDING. The payment's `updatedAt` equals the PENDING event time.
 
-export type AuditEventType =
-  | "INITIATED"
-  | "VALIDATED"
-  | "ROUTED"
-  | "SUBMITTED"
-  | "PENDING"
-  | "SETTLED"
-  | "FAILED";
+The lifecycle is a simplified synthetic model. It does not represent rail-specific return windows or reversal rules.
 
-export interface AuditEvent {
-  eventId: string;
-  paymentId: string;
-  eventType: AuditEventType;
-  timestamp: string;      // ISO 8601 UTC
-  source: string;
-  message: string;
-  errorCode?: ErrorCode;
-}
+## Failure rules (`lib/failure-rules.ts`)
 
-export interface FailureExplanation {
-  code: string;
-  title: string;
-  description: string;
-  recommendedAction: string;
-}
+A static registry keyed by `ErrorCode`. `explainFailure(code)` returns the same output for the same input. Unknown or null codes return the `UNKNOWN_ERROR` entry, which tells the analyst to review the audit timeline and escalate, and never names a cause. Recommended actions avoid advising a resend until the original payment's final status is confirmed (notably for `PROCESSING_TIMEOUT` and `DUPLICATE_REFERENCE`). The registry file is the source of truth for the exact text.
 
-export interface Metrics {
-  totalPayments: number;
-  settledPayments: number;
-  pendingPayments: number;
-  failedPayments: number;
-  settledVolumeMinor: number;
-  settlementRate: number | null;
-  currency: "USD";
-}
+## API
 
-export interface PaginatedPayments {
-  data: Payment[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-  };
-}
-```
+All routes are GET only. Responses use JSON.
 
----
-
-## Failure Code Registry (`lib/failure-rules.ts`)
-
-Deterministic lookup. Same code always produces same explanation. Satisfies FR-014, FR-015, FR-016.
-
-| Code | Title | Recommended Action |
-|---|---|---|
-| INSUFFICIENT_FUNDS | Insufficient available funds | Review available funds and follow exception procedure |
-| INVALID_BENEFICIARY | Beneficiary validation failed | Verify beneficiary details before resubmitting |
-| RAIL_UNAVAILABLE | Payment rail unavailable | Check rail status and follow exception procedure |
-| VALIDATION_FAILED | Payment validation failed | Review all payment fields for errors |
-| DUPLICATE_REFERENCE | Duplicate reference detected | Investigate the original transaction before resubmitting |
-| PROCESSING_TIMEOUT | Processing timeout | Confirm final status before taking further action — do not retry without verification |
-| UNKNOWN_ERROR | Unrecognized failure | Review audit events and escalate to senior operations |
-
----
-
-## Seed Dataset (`data/`)
-
-### tenants.json — 3 records
-
-| tenantId | name | institutionType |
-|---|---|---|
-| harbor-bank | Harbor Bank | BANK |
-| summit-credit-union | Summit Credit Union | CREDIT_UNION |
-| meridian-bank | Meridian Bank | BANK |
-
-### payments.json — 100 records
-
-| Tenant | Rail | Status | Count |
+| Route | Query | Success | Errors |
 |---|---|---|---|
-| harbor-bank | ACH | SETTLED | 10 |
-| harbor-bank | WIRE | SETTLED | 5 |
-| harbor-bank | RTP | SETTLED | 5 |
-| harbor-bank | FEDNOW | SETTLED | 5 |
-| harbor-bank | ACH | PENDING | 3 |
-| harbor-bank | WIRE | PENDING | 2 |
-| harbor-bank | ACH | FAILED | 2 |
-| harbor-bank | WIRE | FAILED | 1 |
-| summit-credit-union | ACH | SETTLED | 8 |
-| summit-credit-union | RTP | SETTLED | 5 |
-| summit-credit-union | FEDNOW | SETTLED | 4 |
-| summit-credit-union | ACH | PENDING | 3 |
-| summit-credit-union | RTP | PENDING | 2 |
-| summit-credit-union | ACH | FAILED | 2 |
-| summit-credit-union | RTP | FAILED | 1 |
-| meridian-bank | ACH | SETTLED | 7 |
-| meridian-bank | WIRE | SETTLED | 5 |
-| meridian-bank | FEDNOW | SETTLED | 5 |
-| meridian-bank | RTP | SETTLED | 5 |
-| meridian-bank | ACH | PENDING | 3 |
-| meridian-bank | FEDNOW | PENDING | 2 |
-| meridian-bank | WIRE | FAILED | 2 |
-| meridian-bank | FEDNOW | FAILED | 1 |
-| **Total** | | | **88** |
+| `/api/health` | none | status, version, record counts | none |
+| `/api/tenants` | none | `{ data: Tenant[] }` | none |
+| `/api/metrics` | `tenantId` | `Metrics` | 400, 500 |
+| `/api/payments` | `tenantId`, `rail`, `status`, `search` (max 100), `page`, `limit` (1 to 100) | `PaginatedPayments` | 400, 500 |
+| `/api/payments/[id]` | `tenantId` | `PaymentDetail` | 400, 404, 500 |
 
-Remaining 12 distributed across rails to reach 100 total. All 7 error codes represented across FAILED payments. 75 SETTLED, 15 PENDING, 10 FAILED across all tenants.
+`tenantId` is required; `all` selects every tenant. Payments sort newest first with `paymentId` as the tie-breaker. A payment requested under a different tenant returns 404, the same as a missing payment, so the API does not confirm that it exists.
 
-### audit-events.json
+Error body: `{ "error": { "code", "message", "requestId" } }`. Codes: `INVALID_QUERY` (400), `NOT_FOUND` (404), `INTERNAL_ERROR` (500). On a 500, `internalError(route)` logs one JSON line with the same `requestId`, the route, the status and the error code, and nothing else: no stack trace, query values or payment data.
 
-Every payment has at minimum:
-- INITIATED event (always first)
-- VALIDATED event
-- Terminal event matching payment status (SETTLED / FAILED / PENDING)
+## Client design
 
-FAILED payments have at minimum 3 events including a FAILED event with errorCode.
-Events are strictly chronological per payment.
+`app/page.tsx` owns state: tenant, rail, status, search, page, selected payment, and the fetched data. It runs three effects:
+1. Metrics, keyed on the tenant.
+2. The current table page, keyed on tenant, filters and page.
+3. The filtered set of up to 100 payments, which feeds the rail chart and the CSV export.
 
----
+Each effect ignores its response if a newer request has started (a cancelled flag in the cleanup), so quickly switching tenant or filter cannot show stale data. A Retry button increments a reload counter that is a dependency of the effect, which re-runs the request. Changing the tenant clears the selected payment and resets the page to 1.
 
-## API Layer
+`components/payment-detail.tsx` fetches `/api/payments/[id]` when a payment is selected, closes on Escape or backdrop click, and has its own loading, error and retry states.
 
-### Route handlers (`app/api/`)
+Component map: `metric-card`, `rail-chart`, `tenant-selector`, `payment-filters`, `payment-table`, `payment-detail`, `audit-timeline`, `failure-panel`, `status-badge`, `feedback-state`.
 
-All routes: GET only. Zod validates query params. Tenant scope enforced before data access. Standard error shape on all failures.
+Status is always shown with a text label and a dot, never color alone. The table's ACH badge is neutral grey so the pink Optic accent is not confused with the Failed status.
 
-```
-GET /api/health
-GET /api/tenants
-GET /api/metrics?tenantId=harbor-bank
-GET /api/payments?tenantId=harbor-bank&rail=ACH&status=FAILED&search=PAY&page=1&limit=20
-GET /api/payments/[id]?tenantId=harbor-bank
-```
+## Design tokens
 
-### Zod schemas (`lib/validation.ts`)
+Background `#07072F`, surface `#0E0E3D`, raised surface `#16164A`, border `#1E1E5A`, accent `#F20D65`, accent hover `#A80050`, highlight `#FF91A9`, text `#FFFFFF` and `#94A3B8`. Settled uses green, Pending amber, Failed the accent pink. The palette follows the Optic by Nymbus brand guidance in the repository.
 
-```ts
-const PaymentsQuerySchema = z.object({
-  tenantId: z.string().min(1),
-  rail: z.enum(["ACH","WIRE","RTP","FEDNOW","all"]).optional(),
-  status: z.enum(["PENDING","SETTLED","FAILED","all"]).optional(),
-  search: z.string().max(100).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-});
-```
+## Error handling summary
 
-### Error responses (`lib/api-errors.ts`)
+| Situation | Behavior |
+|---|---|
+| Invalid query parameter | 400 with the first validation message |
+| Unknown or cross-tenant payment | 404 |
+| Unexpected exception | Sanitized log, generic 500 |
+| Network or server failure in the UI | Error state with Retry |
+| No matching payments | Empty state |
+| Unknown error code | Generic escalation guidance |
+| Empty dataset | Zero counts and "N/A" settlement rate |
 
-| HTTP | Code | Trigger |
-|---|---|---|
-| 200 | — | Success |
-| 400 | INVALID_QUERY | Zod parse failure |
-| 404 | NOT_FOUND | Payment not found or wrong tenant |
-| 405 | METHOD_NOT_ALLOWED | Non-GET request |
-| 500 | INTERNAL_ERROR | Unexpected server error |
+## Collaboration capture
 
----
+Two Kiro command hooks, `capture-prompts` (`UserPromptSubmit`) and `capture-turn-end` (`Stop`), run `scripts/capture-collaboration.mjs`. It appends Kiro's raw hook payload with a timestamp to `docs/collaboration/session-log.jsonl` and never fails or prints. In a live session the prompt payload contains the prompt text. The Stop payload contains only the session ID, so assistant responses are not captured by hooks.
 
-## Component Architecture
-
-```
-app/page.tsx                   Client page — owns all filter state
-  └── components/dashboard.tsx — layout wrapper
-        ├── components/tenant-selector.tsx   — tenant switcher
-        ├── components/metric-card.tsx       — 4× stat cards
-        ├── components/rail-chart.tsx        — Recharts bar chart
-        ├── components/payment-filters.tsx   — search + rail + status
-        ├── components/payment-table.tsx     — paginated rows
-        └── components/payment-detail.tsx    — slide-over drawer
-              ├── components/audit-timeline.tsx
-              ├── components/failure-panel.tsx
-              └── components/status-badge.tsx
-
-components/feedback-state.tsx  — reusable loading/error/empty
-```
-
-### State in `app/page.tsx`
-
-```ts
-const [tenantId, setTenantId] = useState("all");
-const [rail, setRail] = useState("all");
-const [status, setStatus] = useState("all");
-const [search, setSearch] = useState("");
-const [page, setPage] = useState(1);
-const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(null);
-```
-
-Fetches derive from state via `useSWR` or `useEffect` calling `/api/payments`. Detail drawer fetches `/api/payments/[id]` when `selectedPaymentId` is set.
-
----
-
-## Design System
-
-| Token | Value | Use |
-|---|---|---|
-| bg | #0F0F1A | Page background |
-| surface | #1A1A2E | Cards, table rows |
-| surface-2 | #252540 | Hover states, inputs |
-| accent | #E91E8C | Primary action, links |
-| accent-hover | #C2185B | Hover on accent |
-| border | #2E2E4A | Dividers, borders |
-| text-primary | #FFFFFF | Headings, values |
-| text-secondary | #94A3B8 | Labels, metadata |
-| settled | #10B981 | SETTLED badge |
-| pending | #F59E0B | PENDING badge |
-| failed | #EF4444 | FAILED badge |
-
----
-
-## Testing Strategy
+## Testing
 
 | File | Covers |
 |---|---|
-| tests/metrics.test.ts | calculateMetrics: correct totals, settlement rate, empty dataset |
-| tests/payments.test.ts | queryPayments: tenant scope, rail filter, status filter, search, pagination, 404 |
-| tests/failure-rules.test.ts | explainFailure: all 7 codes, unknown code fallback |
-| tests/export.test.ts | generateCsv: headers, row format, amount decimal, CSV injection escape |
+| `tests/metrics.test.ts` | Totals, settled volume, rate, empty dataset |
+| `tests/payments.test.ts` | Tenant scope, rail, status, search, AND logic, pagination, cross-tenant null |
+| `tests/failure-rules.test.ts` | All 7 codes, distinct output, unknown and null fallback |
+| `tests/export.test.ts` | Headers, decimal amounts, escaping, formula neutralization, filename |
+| `tests/integrity.test.ts` | Distribution, unique IDs, no orphans, and per payment: chronological timeline, terminal event matches status, error code agrees |
 
-No component rendering tests in MVP (time constraint). Pure function coverage only.
+Not covered by automated tests: UI states and the 500 logging path.
+
+## Limitations
+
+- Tenant selection is not authenticated. The server filters by the requested tenant, which demonstrates the boundary but is not production isolation.
+- Audit history is static fixtures, not append-only or tamper-evident.
+- Failure codes are synthetic and rail-agnostic.
+- The lifecycle model is simplified.

@@ -9,20 +9,12 @@ export interface ApiError {
   };
 }
 
-function makeError(code: string, message: string): ApiError {
-  return {
-    error: {
-      code,
-      message,
-      requestId: randomUUID(),
-    },
-  };
+function makeError(code: string, message: string, requestId: string = randomUUID()): ApiError {
+  return { error: { code, message, requestId } };
 }
 
 export function badRequest(message: string): NextResponse<ApiError> {
-  return NextResponse.json(makeError("INVALID_QUERY", message), {
-    status: 400,
-  });
+  return NextResponse.json(makeError("INVALID_QUERY", message), { status: 400 });
 }
 
 export function notFound(message = "Resource not found"): NextResponse<ApiError> {
@@ -36,9 +28,18 @@ export function methodNotAllowed(): NextResponse<ApiError> {
   );
 }
 
-export function internalError(): NextResponse<ApiError> {
+/**
+ * Logs a sanitized server error and returns a generic 500.
+ * The log line carries the same requestId as the response so an operator can
+ * correlate them. It never includes stack traces, query values or payment data.
+ */
+export function internalError(route: string): NextResponse<ApiError> {
+  const requestId = randomUUID();
+  console.error(
+    JSON.stringify({ level: "error", requestId, route, status: 500, errorCode: "INTERNAL_ERROR" })
+  );
   return NextResponse.json(
-    makeError("INTERNAL_ERROR", "An unexpected error occurred"),
+    makeError("INTERNAL_ERROR", "An unexpected error occurred", requestId),
     { status: 500 }
   );
 }

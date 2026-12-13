@@ -6,7 +6,7 @@ import FeedbackState from "./feedback-state";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
 const RAIL_BADGE: Record<string, string> = {
-  ACH: "bg-[#F20D65]/10 text-[#F20D65] border border-[#F20D65]/30",
+  ACH: "bg-slate-700/40 text-slate-200 border border-slate-500/40",
   WIRE: "bg-purple-900/30 text-purple-400 border border-purple-700/30",
   RTP: "bg-sky-900/30 text-sky-400 border border-sky-700/30",
   FEDNOW: "bg-emerald-900/30 text-emerald-400 border border-emerald-700/30",

@@ -20,14 +20,14 @@ const FAILURE_REGISTRY: Record<ErrorCode, Omit<FailureExplanation, "code">> = {
     description:
       "The selected payment rail reported unavailability or a service interruption during processing.",
     recommendedAction:
-      "Check the rail operator's status page for outage information. Hold the payment and retry after confirmed availability, or route via an alternative rail.",
+      "Check the rail operator's status page for outage information. Confirm the original payment did not process before any resubmission, then retry once availability is confirmed or route via an alternative rail.",
   },
   VALIDATION_FAILED: {
     title: "Payment validation failed",
     description:
       "One or more required payment fields failed validation before the payment could be submitted.",
     recommendedAction:
-      "Review all payment fields including amount, account numbers, and routing codes. Correct any errors and resubmit.",
+      "Review all payment fields including amount, account numbers, and routing codes. Correct any errors, and confirm no earlier copy of this payment processed before resubmitting.",
   },
   DUPLICATE_REFERENCE: {
     title: "Duplicate reference detected",

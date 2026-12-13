@@ -30,6 +30,6 @@ export async function GET(
 
     return Response.json({ payment, auditEvents, failureExplanation });
   } catch {
-    return internalError();
+    return internalError("/api/payments/[id]");
   }
 }

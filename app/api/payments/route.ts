@@ -15,6 +15,6 @@ export async function GET(req: NextRequest) {
     const result = queryPayments(parsed.data);
     return Response.json(result);
   } catch {
-    return internalError();
+    return internalError("/api/payments");
   }
 }
