@@ -4,7 +4,9 @@
 
 > ⚠️ Synthetic data demonstration. Not affiliated with Nymbus. Does not process real financial transactions.
 
-[![CI](https://github.com/YOUR_USERNAME/paymentlens/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/paymentlens/actions/workflows/ci.yml)
+**Live demo:** https://optic-by-nymbus.vercel.app/
+
+[![CI](https://github.com/ahmetakdeniz33/Optic_by_Nymbus/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmetakdeniz33/Optic_by_Nymbus/actions/workflows/ci.yml)
 
 ---
 

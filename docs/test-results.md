@@ -24,11 +24,21 @@ Results from commands actually executed on the development machine (Windows, Nod
 | `GET /api/payments` (no tenant) | 400 | 400 |
 | `GET /` | 200 | 200 |
 
+## Live deployment (https://optic-by-nymbus.vercel.app)
+
+| Request | Observed |
+|---|---|
+| `GET /` | 200 |
+| `GET /api/health` | ok, 100 payments, 445 audit events, 3 tenants |
+| `GET /api/metrics?tenantId=all` | 100 total, 75 settled, 15 pending, 10 failed |
+| `GET /api/payments/PAY-0026?tenantId=harbor-bank` | 5 events, INSUFFICIENT_FUNDS |
+| `GET /api/payments/PAY-0026?tenantId=meridian-bank` | 404 |
+
 ## Not yet verified
 
 - Visual and interaction review of the UI in a browser (layout, drawer, filters, export download).
 - Keyboard and accessibility checks (TC-026).
 - Responsive layout at tablet width.
 - Collaboration hook capture (TC-031).
-- Live Vercel deployment checks.
 - Fresh-clone install (`npm ci` from a clean checkout).
+- GitHub Actions CI run (workflow is committed; no run result checked).
