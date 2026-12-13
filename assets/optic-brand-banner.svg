@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title description">
+  <title id="title">Optic by NYMBUS</title>
+  <desc id="description">Optic by NYMBUS brand banner with a white aperture symbol and pink ribbons on a deep navy background.</desc>
+  <defs>
+    <linearGradient id="pink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff174f"/>
+      <stop offset="0.52" stop-color="#f20d65"/>
+      <stop offset="1" stop-color="#a80050"/>
+    </linearGradient>
+    <linearGradient id="pinkHighlight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff91a9"/>
+      <stop offset="0.5" stop-color="#ff3374"/>
+      <stop offset="1" stop-color="#ff174f"/>
+    </linearGradient>
+    <filter id="ribbonShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#120018" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="620" fill="#07072f"/>
+
+  <!-- Upper ribbon -->
+  <path d="M760 155 C1040 28 1320 28 1490 170 C1555 224 1580 302 1540 390 C1520 438 1480 462 1454 418 C1482 300 1402 205 1258 178 C1092 147 916 158 760 155Z"
+        fill="url(#pink)" filter="url(#ribbonShadow)" stroke="#ff174f" stroke-width="3"/>
+  <path d="M760 155 C1022 82 1308 58 1488 174 C1518 194 1540 220 1554 248 C1390 166 1180 132 948 145 C852 150 796 154 760 155Z"
+        fill="url(#pinkHighlight)" opacity="0.82"/>
+
+  <!-- Lower ribbon -->
+  <path d="M70 375 C116 440 166 482 232 502 C376 548 588 520 804 510 C920 505 1008 486 1080 446 C1018 458 934 462 840 460 C616 456 414 470 262 418 C164 384 108 328 70 375Z"
+        fill="url(#pink)" filter="url(#ribbonShadow)" stroke="#ff174f" stroke-width="3"/>
+  <path d="M70 375 C128 456 258 506 410 512 C594 520 788 500 958 460 C1010 448 1048 440 1080 446 C920 514 616 578 386 532 C220 499 112 430 70 375Z"
+        fill="url(#pinkHighlight)" opacity="0.78"/>
+  <path d="M96 380 C150 454 280 494 420 496" fill="none" stroke="#ff91a9" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- Aperture mark -->
+  <g transform="translate(112 104)">
+    <path d="M55 18 L196 18 Q214 18 224 34 L270 118 L270 0 L55 18Z" fill="#fff"/>
+    <path d="M270 118 L400 53 L468 170 L314 246Z" fill="#fff"/>
+    <path d="M314 246 L468 170 L420 330 L298 296Z" fill="#fff"/>
+    <path d="M298 296 L420 330 L346 430 L230 358Z" fill="#fff"/>
+    <path d="M230 358 L346 430 L170 424 L94 310Z" fill="#fff"/>
+    <path d="M94 310 L170 424 L20 350 L55 204Z" fill="#fff"/>
+    <path d="M55 204 L20 350 L8 206 L55 18Z" fill="#fff"/>
+    <circle cx="238" cy="225" r="75" fill="#ed4b72" opacity="0.42"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g fill="#fff">
+    <text x="570" y="390" font-family="Arial Black, Arial, sans-serif" font-size="290" font-weight="900" letter-spacing="-18">Optic</text>
+    <text x="920" y="504" font-family="Arial, Helvetica, sans-serif" font-size="108" font-weight="900" letter-spacing="-2">by NYMBUS</text>
+  </g>
+
+  <!-- Registered mark -->
+  <circle cx="1395" y="454" r="27" fill="none" stroke="#fff" stroke-width="5"/>
+  <text x="1395" y="468" fill="#fff" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="700">R</text>
+
+  <!-- Pink dots -->
+  <circle cx="258" cy="278" r="46" fill="#f25a7d" opacity="0.82"/>
+  <circle cx="1130" cy="144" r="46" fill="#f20d65" stroke="#8f1748" stroke-width="3"/>
+</svg>
