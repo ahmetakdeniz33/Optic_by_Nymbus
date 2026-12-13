@@ -32,3 +32,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# build/test logs
+build-out.txt
+build-err.txt
+test-out.txt
+test-err.txt
+install-log.txt
