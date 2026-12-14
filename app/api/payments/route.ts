@@ -3,6 +3,10 @@ import { PaymentsQuerySchema } from "@/lib/validation";
 import { queryPayments } from "@/lib/payments";
 import { badRequest, internalError } from "@/lib/api-errors";
 
+// Read per request. Without this, Next probes the handler at build time and the
+// try/catch below reports its internal "dynamic usage" signal as a server error.
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   try {
     const params = Object.fromEntries(req.nextUrl.searchParams);

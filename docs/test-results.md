@@ -7,7 +7,9 @@ Results from commands actually executed on the development machine (Windows, Nod
 | Unit and integrity tests | `npm test` | 5 files, 145 tests passed |
 | Type check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No ESLint warnings or errors |
-| Production build | `npm run build` | Succeeded, 8 routes generated |
+| Production build | `npm run build` | Succeeded, 8 of 8 static pages generated, 7 routes listed |
+
+Final run before submission: all four commands above were re-run on the final code and exited 0 (145 of 145 tests passed; the build printed nothing to stderr). One earlier build attempt in this final pass failed with `EBUSY: resource busy or locked` on a file inside `node_modules`. That was a file lock on the Windows/OneDrive working folder, not a code error, and the same command passed on retry. The final pass also exposed that `/api/metrics` and `/api/payments` logged two spurious 500 lines during the build, because Next.js probes route handlers before deciding they are dynamic and the handlers' `try/catch` reported that signal as an error. Both routes now declare `export const dynamic = "force-dynamic"`, and the build is silent. `npm ci` was not run locally; GitHub Actions runs it on Node 20 for every push.
 
 ## API smoke test (production build, `npm run start`)
 
@@ -40,14 +42,31 @@ Results from commands actually executed on the development machine (Windows, Nod
 
 Live capture is confirmed: after the hooks were created, `docs/collaboration/session-log.jsonl` was written during the same Kiro session. A `UserPromptSubmit` entry contained the exact prompt text, and a `Stop` entry was recorded at the end of a turn. The `Stop` payload contains only `session_id`, `hook_event_name` and `cwd`, so assistant replies are not captured.
 
+## Sensitive-data review
+
+Scanned: all 63 tracked files (excluding `package-lock.json` and PNGs), the whole session log, and all 16 commits of git history. Patterns checked: GitHub, AWS, Slack, OpenAI-style and Vercel tokens, private key blocks, JWTs, `password`/`secret`/`api key`/`token` assignments, email addresses, and references to private material (names of internal documents or people). Result: no matches. The only hits for "internal" were the function name `internalError`.
+
+Not removed, by decision: every entry in `session-log.jsonl` contains the local working directory (`c:\Users\akden\OneDrive\PaymentHub-Lite`) and the Kiro session ID, because Kiro supplies them in the hook payload. They are not credentials, but they do reveal the local Windows account name. The log has been left unmodified so it stays a raw record.
+
+## Collaboration record completeness
+
+- `docs/collaboration/session-log.jsonl`: raw hook payloads, prompts and turn-end markers only. Contains user prompts. Does not contain assistant replies.
+- `docs/collaboration/history.md`: narrative written by the AI assistant, labeled as such.
+- A full transcript with assistant replies is not in the repository.
+
 ## Visual check
 
 Desktop (1440 px) and tablet (768 px) screenshots of the live site were captured with headless Edge and reviewed. The dashboard, metric cards, rail chart, filters and table rendered correctly at both widths, and the metric values matched the data (100 payments, $350,570.00 settled volume, 75.0% rate, 10 failed, 15 pending). The detail drawer, filter interactions and CSV download were not exercised, because the screenshots are static. Screenshots are in `docs/screenshots/`.
 
-## Not yet verified
+## Reported by the project owner (not run by the assistant)
 
-- Interaction review in a browser: detail drawer, filters, tenant switch, retry, CSV download.
-- Keyboard and accessibility checks (TC-026).
-- Export of the full earlier Kiro conversation (the hooks only record from when they were added).
-- Fresh-clone install (`npm ci` from a clean checkout).
-- GitHub Actions CI run (workflow is committed; no run result checked).
+After using the live site, the owner reported that the CSV export downloaded correctly for the Summit Credit Union scope (30 rows, expected headers), and that the detail drawer rendered correctly for a pending payment (PAY-0048) and a failed payment (PAY-0092), including the failure panel and the ordered timeline.
+
+## Not verified
+
+- Search, rail and status filters, and the Retry state, in a browser.
+- The institution-name display in the detail drawer and the focus handling added in the last polish commits, in a browser.
+- Keyboard-only use and screen-reader behavior (TC-026). No accessibility audit was done.
+- Automated tests for loading, error and empty UI states, and for the 500 error path.
+- Local `npm ci` from a clean checkout (covered only by the GitHub Actions run).
+- A full export of the conversation including assistant replies.
