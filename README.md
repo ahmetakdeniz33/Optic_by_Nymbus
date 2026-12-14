@@ -1,6 +1,11 @@
-# Optic by Nymbus
+<p align="center">
+  <img src="optic-banner.png" width="100%" alt="Optic by Nymbus">
+</p>
 
-**Multi-Tenant Payment Intelligence & Observability**
+<h3 align="center">
+  Multi-Tenant Payment Intelligence & Observability
+</h3>
+
 
 > ⚠️ Synthetic data demonstration. Independent take-home assessment prototype. Not an official Nymbus product. Does not process real financial transactions.
 >
