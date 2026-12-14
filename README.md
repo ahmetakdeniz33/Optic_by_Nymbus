@@ -189,11 +189,11 @@ This application is **not** PCI DSS compliant, SOC 2 certified, or suitable for 
 
 ## Kiro spec-driven workflow
 
-This project was built using Kiro's spec-driven workflow:
+The requirements, design and tasks were drafted with the Kiro assistant before implementation began, then revised after the build so they describe the system as delivered. The earlier drafts are in git history. They were written by the assistant in chat, not generated through Kiro's dedicated Spec mode screens.
 
-- **Requirements:** `.kiro/specs/payment-observability/requirements.md` — 21 functional requirements in EARS syntax
+- **Requirements:** `.kiro/specs/payment-observability/requirements.md` — personas, 8 user stories with acceptance criteria, 22 functional and 17 non-functional requirements (EARS), and a traceability table
 - **Design:** `.kiro/specs/payment-observability/design.md` — data model, API contracts, component architecture
-- **Tasks:** `.kiro/specs/payment-observability/tasks.md` — 12 incremental implementation tasks
+- **Tasks:** `.kiro/specs/payment-observability/tasks.md` — 29 tasks with requirement references, plus a list of what is not done
 
 Steering files in `.kiro/steering/` carry the product constraints, stack and structure into every session.
 
