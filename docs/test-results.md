@@ -46,7 +46,7 @@ Live capture is confirmed: after the hooks were created, `docs/collaboration/ses
 
 Scanned: all 63 tracked files (excluding `package-lock.json` and PNGs), the whole session log, and all 16 commits of git history. Patterns checked: GitHub, AWS, Slack, OpenAI-style and Vercel tokens, private key blocks, JWTs, `password`/`secret`/`api key`/`token` assignments, email addresses, and references to private material (names of internal documents or people). Result: no matches. The only hits for "internal" were the function name `internalError`.
 
-Not removed, by decision: every entry in `session-log.jsonl` contains the local working directory (`c:\Users\akden\OneDrive\PaymentHub-Lite`) and the Kiro session ID, because Kiro supplies them in the hook payload. They are not credentials, but they do reveal the local Windows account name. The log has been left unmodified so it stays a raw record.
+Redacted: every entry in `session-log.jsonl` contained the local project directory in its `cwd` field, which exposed the local Windows account name. All 29 occurrences were replaced with `<PROJECT_DIR>`, every line was re-parsed as valid JSON afterwards, and the capture script now applies the same redaction when it writes new entries. The session ID, timestamps and prompts were left as Kiro supplied them. Every redaction is listed in `docs/collaboration/REDACTIONS.md`. Limitation: six earlier commits still contain the original path in older versions of the log, because git history was not rewritten.
 
 ## Collaboration record completeness
 
