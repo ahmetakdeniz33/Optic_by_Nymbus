@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { PaymentDetail } from "@/lib/types";
+import type { PaymentDetail, Tenant } from "@/lib/types";
 import StatusBadge from "./status-badge";
 import AuditTimeline from "./audit-timeline";
 import FailurePanel from "./failure-panel";
@@ -25,10 +25,11 @@ const PENDING_CONTEXT: Record<string, string> = {
 interface Props {
   paymentId: string | null;
   tenantId: string;
+  tenants: Tenant[];
   onClose: () => void;
 }
 
-export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Props) {
+export default function PaymentDetailDrawer({ paymentId, tenantId, tenants, onClose }: Props) {
   const [data, setData] = useState<PaymentDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +112,9 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, onClose }: Pr
                   <span className="text-white font-semibold tabular-nums">{formatCurrency(data.payment.amountMinor)}</span>
                 </Field>
                 <Field label="Institution">
-                  <span className="text-white">{data.payment.tenantId}</span>
+                  <span className="text-white">
+                    {tenants.find((t) => t.tenantId === data.payment.tenantId)?.name ?? data.payment.tenantId}
+                  </span>
                 </Field>
                 <Field label="Created">
                   <span className="text-white">{formatDateTime(data.payment.createdAt)}</span>

@@ -220,7 +220,12 @@ export default function HomePage() {
         )}
       </div>
 
-      <PaymentDetailDrawer paymentId={selectedId} tenantId={tenantId} onClose={() => setSelectedId(null)} />
+      <PaymentDetailDrawer
+        paymentId={selectedId}
+        tenantId={tenantId}
+        tenants={tenants}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   );
 }
