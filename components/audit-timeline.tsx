@@ -34,7 +34,7 @@ export default function AuditTimeline({ events }: { events: AuditEvent[] }) {
               </time>
             </div>
             <p className="text-[#94A3B8] text-xs mt-0.5">{e.message}</p>
-            <p className="text-[#1E1E5A] text-xs mt-0.5 font-mono">{e.source}</p>
+            <p className="text-[#7C86A8] text-xs mt-0.5 font-mono">{e.source}</p>
             {e.errorCode && (
               <span className="mt-1 inline-block text-xs font-mono px-1.5 py-0.5 rounded bg-red-900/30 text-red-400 border border-red-700/30">
                 {e.errorCode}

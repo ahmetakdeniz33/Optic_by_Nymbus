@@ -32,7 +32,7 @@ export default function PaymentTable({ payments, selectedId, onSelect, page, tot
   return (
     <div>
       <div className="overflow-x-auto rounded-lg border border-[#1E1E5A]">
-        <table className="w-full text-sm" role="grid" aria-label="Payment transactions">
+        <table className="w-full text-sm" aria-label="Payment transactions">
           <thead>
             <tr className="border-b border-[#1E1E5A] bg-[#16164A]">
               {["Payment ID", "Rail", "Counterparty", "Amount", "Status", "Created"].map((h) => (
@@ -48,10 +48,14 @@ export default function PaymentTable({ payments, selectedId, onSelect, page, tot
                 key={p.paymentId}
                 onClick={() => onSelect(p.paymentId)}
                 className={`border-b border-[#1E1E5A] cursor-pointer transition-colors hover:bg-[#16164A] ${selectedId === p.paymentId ? "bg-[#16164A] border-l-2 border-l-[#F20D65]" : ""}`}
-                role="row"
-                tabIndex={0}
-                onKeyDown={(e) => e.key === "Enter" && onSelect(p.paymentId)}
-                aria-selected={selectedId === p.paymentId}
+               tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(p.paymentId);
+                  }
+                }}
+                aria-current={selectedId === p.paymentId ? "true" : undefined}
               >
                 <td className="px-4 py-3 font-mono text-xs text-white">{p.paymentId}</td>
                 <td className="px-4 py-3">

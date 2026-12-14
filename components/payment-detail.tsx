@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PaymentDetail, Tenant } from "@/lib/types";
 import StatusBadge from "./status-badge";
 import AuditTimeline from "./audit-timeline";
@@ -34,6 +34,7 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, tenants, onCl
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!paymentId) {
@@ -69,6 +70,14 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, tenants, onCl
     return () => document.removeEventListener("keydown", handler);
   }, [onClose]);
 
+  // Move focus into the drawer when it opens and return it to the row that opened it.
+  useEffect(() => {
+    if (!paymentId) return;
+    const previous = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => previous?.focus?.();
+  }, [paymentId]);
+
   if (!paymentId) return null;
 
   return (
@@ -88,6 +97,7 @@ export default function PaymentDetailDrawer({ paymentId, tenantId, tenants, onCl
           <button
             onClick={onClose}
             className="text-[#94A3B8] hover:text-white p-1 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F20D65]"
+            ref={closeRef}
             aria-label="Close payment detail"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
