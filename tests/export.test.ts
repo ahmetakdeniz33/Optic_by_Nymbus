@@ -62,7 +62,7 @@ describe("generateCsv", () => {
 describe("exportFilename", () => {
   it("matches the expected pattern", () => {
     expect(exportFilename()).toMatch(
-      /^paymentlens-export-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}\.csv$/
+      /^optic-by-nymbus-export-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}\.csv$/
     );
   });
 });

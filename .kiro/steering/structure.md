@@ -1,8 +1,8 @@
-# PaymentLens — Structure Steering
+# Optic by Nymbus — Structure Steering
 
 ## Directory layout
 ```
-paymentlens/
+optic-by-nymbus/
 ├── .kiro/
 │   ├── specs/payment-observability/
 │   │   ├── requirements.md

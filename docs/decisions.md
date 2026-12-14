@@ -1,7 +1,7 @@
-# PaymentLens — Architectural Decision Records
+# Optic by Nymbus — Architectural Decision Records
 
 ## ADR-001 — Build observability, not payment execution
-**Decision:** PaymentLens is read-only. It does not initiate, modify, retry, or execute payments.  
+**Decision:** Optic by Nymbus is read-only. It does not initiate, modify, retry, or execute payments.  
 **Reason:** Lower risk, achievable scope, and directly addresses the core user problem (investigation) without introducing financial liability.
 
 ## ADR-002 — Next.js App Router for frontend and backend
@@ -26,7 +26,7 @@
 **Limitation:** Without authentication, tenantId is not verified against an identity. This is a logical separation, not production-grade security isolation. Documented in README.
 
 ## ADR-007 — No external API integration
-**Decision:** PaymentLens uses deterministic synthetic data only. No external APIs are integrated.  
+**Decision:** Optic by Nymbus uses deterministic synthetic data only. No external APIs are integrated.  
 **Reason:** The Nymbus assessment says "if it makes sense." For a synthetic data demonstration, connecting an external API (currency rates, bank holidays, etc.) would add infrastructure risk and network dependency without improving the core payment investigation workflow. The application is designed to run entirely locally without any API keys or external accounts.
 
 ## ADR-008 — Read-only endpoints (GET only)

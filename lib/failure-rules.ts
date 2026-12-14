@@ -46,7 +46,7 @@ const FAILURE_REGISTRY: Record<ErrorCode, Omit<FailureExplanation, "code">> = {
   UNKNOWN_ERROR: {
     title: "Unrecognized failure reason",
     description:
-      "The failure reason recorded for this payment is not recognized by PaymentLens.",
+      "The failure reason recorded for this payment is not recognized by Optic by Nymbus.",
     recommendedAction:
       "Review the full audit timeline for any available detail. Escalate to senior operations or the rail operator with the payment ID and audit history.",
   },

@@ -1,10 +1,10 @@
-# PaymentLens — Requirements
+# Optic by Nymbus — Requirements
 
 ## Context
 
-PaymentLens is a standalone, read-only payment observability and audit explorer for financial institution operations teams. It uses synthetic local data only and never initiates, modifies, retries or settles a payment.
+Optic by Nymbus is a standalone, read-only payment observability and audit explorer for financial institution operations teams. It uses synthetic local data only and never initiates, modifies, retries or settles a payment.
 
-**Problem.** When a payment fails or stalls, an analyst has to check several systems to learn what state it is in, what happened, and what to do next. PaymentLens answers three questions from one screen: where is the payment, what happened to it, and what should I check next.
+**Problem.** When a payment fails or stalls, an analyst has to check several systems to learn what state it is in, what happened, and what to do next. Optic by Nymbus answers three questions from one screen: where is the payment, what happened to it, and what should I check next.
 
 **Product decisions that shape these requirements**
 - Investigation matters more than visualization. The dashboard exists to lead the analyst to a payment, and the payment detail is the core of the product.

@@ -1,6 +1,6 @@
 # Collaboration summary
 
-**Project:** PaymentLens, a read-only payment observability and audit explorer using synthetic data.
+**Project:** Optic by Nymbus (formerly PaymentLens, as in the transcript), a read-only payment observability tool using synthetic data.
 **Repository:** https://github.com/ahmetakdeniz33/Optic_by_Nymbus. **Live demo:** https://optic-by-nymbus.vercel.app/
 
 This summary is secondary to [`transcript.md`](transcript.md), [`REDACTIONS.md`](REDACTIONS.md) and [`../test-results.md`](../test-results.md). `T#` is a turn number in the transcript.

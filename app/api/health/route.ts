@@ -6,7 +6,7 @@ export async function GET() {
     payments.length > 0 && auditEvents.length > 0 && tenants.length > 0;
   return NextResponse.json({
     status: dataOk ? "ok" : "degraded",
-    service: "paymentlens",
+    service: "optic-by-nymbus",
     version: "1.0.0",
     data: {
       payments: payments.length,

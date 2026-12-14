@@ -1,4 +1,4 @@
-# PaymentLens — Implementation Tasks
+# Optic by Nymbus — Implementation Tasks
 
 Each task lists the requirements it satisfies and what evidence backs it.
 
@@ -35,9 +35,9 @@ Each task lists the requirements it satisfies and what evidence backs it.
 
 - [x] 15. App shell with Sandbox label and Optic-aligned dark theme. _FR-021_ **Verified:** desktop and tablet screenshots of the live site.
 - [x] 16. Dashboard: four metric cards and rail chart (Recharts). _FR-001 to FR-004_ **Verified:** screenshots; values matched the data.
-- [x] 17. Tenant selector. _FR-005, FR-007_ **Partly verified:** owner-observed scoping to Summit Credit Union in the export. **Unverified:** that changing tenant closes an open detail drawer.
-- [x] 18. Filters, paginated table, empty state. _FR-008 to FR-011, FR-017_ **Partly verified:** the table and its first page appear in screenshots. **Unverified in a browser:** search, rail and status filters, pagination controls, and the empty state.
-- [x] 19. Detail drawer with audit timeline, failure panel and pending context. _FR-012 to FR-016, FR-022_ **Owner-observed:** pending payment (PAY-0048) and failed payment (PAY-0092) rendered correctly. **Unverified in a browser:** institution name display, timeline label contrast, focus moving into and out of the drawer, Escape to close. The assistant confirmed only that the deployed code bundle contains these changes.
+- [x] 17. Tenant selector. _FR-005, FR-007_ **Partly verified:** owner-observed scoping to Summit Credit Union in the export. A scripted browser check after the rebrand showed 35 payments after switching to Harbor Bank. **Unverified:** that changing tenant closes an open detail drawer.
+- [x] 18. Filters, paginated table, empty state. _FR-008 to FR-011, FR-017_ **Partly verified:** the table and its first page appear in screenshots. A scripted browser check confirmed search by payment ID and the status filter combined with a tenant (three failed Harbor Bank rows). **Unverified in a browser:** the rail filter, pagination controls and the empty state.
+- [x] 19. Detail drawer with audit timeline, failure panel and pending context. _FR-012 to FR-016, FR-022_ **Owner-observed:** pending payment (PAY-0048) and failed payment (PAY-0092) rendered correctly. A scripted browser check after the rebrand confirmed that PAY-0092 shows the institution name (Meridian Bank), the failure panel and the full timeline, that focus moves into the drawer, and that Escape closes it and returns focus to the row. **Unverified:** timeline label contrast, which was not checked visually.
 - [x] 20. Loading and error states; Retry refetches; stale responses ignored. _FR-018, FR-019_ **Unverified:** implemented, but no test and no browser check of loading, error or Retry behavior.
 - [x] 21. CSV export button. _FR-020_ **Owner-observed:** downloaded a 30-row Summit export with the expected headers.
 
@@ -58,7 +58,7 @@ Each task lists the requirements it satisfies and what evidence backs it.
 ## Not done or not yet verified
 
 - [ ] A transcript that reproduces tool outputs and the two redacted pasted documents. The published transcript omits them by design.
-- [ ] Browser check of search, filters, pagination, empty state, Retry, tenant switch closing the drawer, and keyboard use of the drawer.
+- [ ] Browser check of the rail filter, pagination, the empty, loading and Retry states, and a tenant switch while the drawer is open.
 - [ ] Automated tests for UI states (loading, error, retry, empty).
 - [ ] Automated test or deliberate trigger of the 500 error path and its log line.
 - [ ] Keyboard and screen-reader accessibility audit (NFR-010). Only markup was reviewed.

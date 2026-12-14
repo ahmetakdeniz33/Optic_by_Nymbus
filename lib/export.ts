@@ -51,5 +51,5 @@ export function exportFilename(): string {
     .replace("T", "T")
     .replace(":", "-")
     .replace(":", "-");
-  return `paymentlens-export-${ts}.csv`;
+  return `optic-by-nymbus-export-${ts}.csv`;
 }

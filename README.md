@@ -1,8 +1,10 @@
-# PaymentLens
+# Optic by Nymbus
 
-**Multi-Tenant, Multi-Rail Payment Observability & Audit Explorer**
+**Multi-Tenant Payment Intelligence & Observability**
 
-> ⚠️ Synthetic data demonstration. Not affiliated with Nymbus. Does not process real financial transactions.
+> ⚠️ Synthetic data demonstration. Independent take-home assessment prototype. Not an official Nymbus product. Does not process real financial transactions.
+>
+> Developed under the working name PaymentLens. The collaboration transcript and hook log keep that name as a historical record.
 
 **Live demo:** https://optic-by-nymbus.vercel.app/
 
@@ -12,7 +14,7 @@
 
 ## What it is
 
-PaymentLens is a read-only payment observability application that helps financial institution operations teams investigate failed or delayed transactions, understand payment lifecycle events, and determine appropriate next actions — all from a single interface.
+Optic by Nymbus is a read-only payment observability application that helps financial institution operations teams investigate failed or delayed transactions, understand payment lifecycle events, and determine appropriate next actions — all from a single interface.
 
 **Core workflow:** Select a tenant → Find a transaction → Open the detail → Read the audit timeline → Read the failure explanation and recommended action.
 
@@ -20,7 +22,7 @@ PaymentLens is a read-only payment observability application that helps financia
 
 ## The problem
 
-When a payment fails, an operations analyst may need to search multiple systems to understand what happened, what state the payment is in, and what to do next. PaymentLens centralizes that information: chronological audit events, deterministic failure explanations, and concrete recommended actions — in one screen.
+When a payment fails, an operations analyst may need to search multiple systems to understand what happened, what state the payment is in, and what to do next. Optic by Nymbus centralizes that information: chronological audit events, deterministic failure explanations, and concrete recommended actions — in one screen.
 
 ---
 
@@ -55,11 +57,11 @@ When a payment fails, an operations analyst may need to search multiple systems 
 
 ## Screenshots
 
-Desktop (1440 px) and tablet (768 px), captured from the live deployment:
+Desktop (1440 px) and tablet (768 px), captured from a local production build of the current code:
 
-![PaymentLens dashboard, desktop](docs/screenshots/dashboard-desktop.png)
+![Optic by Nymbus dashboard, desktop](docs/screenshots/dashboard-desktop.png)
 
-![PaymentLens dashboard, tablet](docs/screenshots/dashboard-tablet.png)
+![Optic by Nymbus dashboard, tablet](docs/screenshots/dashboard-tablet.png)
 
 ---
 
@@ -169,7 +171,7 @@ Full ADRs: [`docs/decisions.md`](docs/decisions.md)
 
 ## External API decision
 
-No external API is integrated, and none is needed to run the app. This is deliberate. PaymentLens explains payments that already happened, so every fact it shows must come from a recorded event. A live exchange-rate, holiday-calendar or bank API would add a network dependency, an API key and a new failure mode without improving that workflow, and a synthetic-data demo gains nothing from live reference data. If PaymentLens were connected to a real Payments Hub, the integration would be an authorized payment-event feed or webhook, which is listed under future improvements. Recorded as ADR-007 in [`docs/decisions.md`](docs/decisions.md).
+No external API is integrated, and none is needed to run the app. This is deliberate. Optic by Nymbus explains payments that already happened, so every fact it shows must come from a recorded event. A live exchange-rate, holiday-calendar or bank API would add a network dependency, an API key and a new failure mode without improving that workflow, and a synthetic-data demo gains nothing from live reference data. If Optic by Nymbus were connected to a real Payments Hub, the integration would be an authorized payment-event feed or webhook, which is listed under future improvements. Recorded as ADR-007 in [`docs/decisions.md`](docs/decisions.md).
 
 ---
 
@@ -235,4 +237,4 @@ AI collaboration history: [`docs/collaboration/history.md`](docs/collaboration/h
 
 ## Disclaimer
 
-PaymentLens is an independent demonstration application built with synthetic data for a product engineering assessment. It is not affiliated with Nymbus, does not connect to any banking infrastructure, and does not process real financial transactions. All institution names, payment IDs, and counterparty names are fictional.
+Independent take-home assessment prototype. Not an official Nymbus product. It is built with synthetic data, does not connect to any banking infrastructure, and does not process real financial transactions. All institution names, payment IDs, and counterparty names are fictional.

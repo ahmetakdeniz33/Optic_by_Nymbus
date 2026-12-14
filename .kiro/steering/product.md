@@ -1,7 +1,7 @@
-# PaymentLens — Product Steering
+# Optic by Nymbus — Product Steering
 
 ## Product identity
-PaymentLens is a read-only, multi-tenant, multi-rail payment observability and audit explorer built for financial institution operations teams.
+Optic by Nymbus is a read-only, multi-tenant, multi-rail payment observability and audit explorer built for financial institution operations teams.
 
 ## Primary user
 Payment operations analyst investigating failed or delayed transactions.
@@ -31,7 +31,7 @@ ACH, Wire, RTP, FedNow
 PENDING, SETTLED, FAILED (simplified, not rail-specific)
 
 ## Design language
-Dark premium fintech aesthetic. Primary background #0F0F1A, accent #E91E8C (magenta), white text, restrained color use. Inspired by Optic by Nymbus visual identity.
+Dark premium fintech aesthetic using the Optic by Nymbus palette: midnight navy background #07072F, Optic pink accent #F20D65, white text, restrained color use.
 
 ## External API decision
-No external API integrated. PaymentLens uses deterministic synthetic data by design. An external API would add infrastructure risk and network dependency without improving the core payment investigation workflow. This decision is documented in ADR-007.
+No external API integrated. Optic by Nymbus uses deterministic synthetic data by design. An external API would add infrastructure risk and network dependency without improving the core payment investigation workflow. This decision is documented in ADR-007.

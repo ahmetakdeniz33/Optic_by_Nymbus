@@ -76,17 +76,39 @@ Limits of these checks:
 
 ## Visual check
 
-Desktop (1440 px) and tablet (768 px) screenshots of the live site were captured with headless Edge and reviewed. The dashboard, metric cards, rail chart, filters and table rendered correctly at both widths, and the metric values matched the data (100 payments, $350,570.00 settled volume, 75.0% rate, 10 failed, 15 pending). The detail drawer, filter interactions and CSV download were not exercised, because the screenshots are static. Screenshots are in `docs/screenshots/`.
+Desktop (1440 px) and tablet (768 px) screenshots of the live site were captured with headless Edge and reviewed. The dashboard, metric cards, rail chart, filters and table rendered correctly at both widths, and the metric values matched the data (100 payments, $350,570.00 settled volume, 75.0% rate, 10 failed, 15 pending). The detail drawer, filter interactions and CSV download were not exercised, because the screenshots are static. Screenshots are in `docs/screenshots/`. These two screenshots predate the rebrand and were replaced; see "Rebrand verification".
 
+## Rebrand verification (Optic by Nymbus)
+
+The product name changed from PaymentLens to Optic by Nymbus in app text, browser metadata, the health identifier, the CSV filename prefix, package metadata, the CI workflow name and the current documentation. Results recorded elsewhere in this file were produced under the earlier name, and earlier GitHub Actions runs are titled "PaymentLens CI". At the owner's direction, the README affiliation wording now reads "Independent take-home assessment prototype. Not an official Nymbus product."
+
+| Check | Result |
+|---|---|
+| `npm test` | 5 files, 145 tests passed |
+| `npm run typecheck`, `npm run lint` | Exit 0 |
+| `npm run build` | Exit 0, error stream empty, same route table (7 routes) as before |
+| Local production build: page title, meta description, header, tagline | Show "Optic by Nymbus" and the new tagline. The SANDBOX badge is present |
+| Old name in the served HTML | None |
+| `GET /api/health` | `service` is `optic-by-nymbus`. Version and record counts (100 payments, 445 events, 3 tenants) unchanged |
+
+A scripted real-browser check (Playwright core driving the installed Edge, run from a temporary folder outside the repository and not committed) also confirmed, on the local production build:
+
+- The rail chart draws 12 bars (4 rails by 3 statuses). Earlier screenshot attempts that showed an empty chart were a capture-timing effect: the bars animate in, and the same empty chart appeared on the unchanged live site with the same method.
+- The old name is not visible anywhere on the page.
+- Search by payment ID returns one row. Opening PAY-0092 shows "Meridian Bank" (not the raw tenant id), the failure panel with its code, and the full timeline.
+- Focus moves into the drawer when it opens, Escape closes it, and focus returns to the table row.
+- Switching to Harbor Bank shows 35 payments. Adding the Failed filter shows three rows, all marked Failed.
+- The browser console reported one error, a 404 for `/favicon.ico`. The app has no favicon, and the live site returns the same 404, so this predates the rebrand.
+
+The two README screenshots were recaptured from this build once the bars had drawn.
 ## Reported by the project owner (not run by the assistant)
 
 After using the live site, the owner reported that the CSV export downloaded correctly for the Summit Credit Union scope (30 rows, expected headers), and that the detail drawer rendered correctly for a pending payment (PAY-0048) and a failed payment (PAY-0092), including the failure panel and the ordered timeline.
 
 ## Not verified
 
-- Search, rail and status filters, and the Retry state, in a browser.
-- The institution-name display in the detail drawer and the focus handling added in the last polish commits, in a browser.
-- Keyboard-only use and screen-reader behavior (TC-026). No accessibility audit was done.
+- The rail filter, pagination, and the empty, loading and Retry states, in a browser. Search, the status filter and a tenant switch were exercised in the scripted check after the rebrand.
+- Screen-reader behavior and a full keyboard audit (TC-026). The scripted check confirmed opening the drawer with Enter, focus moving into it, and focus returning to the row on Escape. No accessibility audit was done.
 - Automated tests for loading, error and empty UI states, and for the 500 error path.
 - Local `npm ci` from a clean checkout (covered only by the GitHub Actions run).
 - The transcript summarizes tool actions and omits tool outputs, so it cannot be used to re-check what any command printed.

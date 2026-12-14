@@ -1,4 +1,4 @@
-name: PaymentLens CI
+name: Optic by Nymbus CI
 
 on:
   push:

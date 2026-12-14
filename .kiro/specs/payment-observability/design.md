@@ -1,4 +1,4 @@
-# PaymentLens — Technical Design
+# Optic by Nymbus — Technical Design
 
 ## Overview
 

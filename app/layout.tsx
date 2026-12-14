@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PaymentLens | Payment Observability",
-  description: "Multi-tenant, multi-rail payment observability and audit explorer. Synthetic data demonstration.",
+  title: "Optic by Nymbus | Multi-Tenant Payment Intelligence & Observability",
+  description: "Multi-tenant payment intelligence and observability across ACH, Wire, RTP and FedNow. Sandbox demonstration using synthetic data.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -19,8 +19,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <path d="M8 1v2M8 13v2M1 8h2M13 8h2" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
               </div>
-              <span className="text-white font-semibold text-base tracking-tight">PaymentLens</span>
-              <span className="text-[#94A3B8] text-xs">Payment Operations</span>
+              <span className="text-white font-semibold text-base tracking-tight">Optic by Nymbus</span>
+              <span className="text-[#94A3B8] text-xs hidden md:inline">Multi-Tenant Payment Intelligence &amp; Observability</span>
             </div>
             <span className="text-xs font-medium px-2 py-0.5 rounded border border-[#F20D65]/40 text-[#F20D65] bg-[#F20D65]/10">
               SANDBOX

@@ -2,8 +2,9 @@
 
 This file lists every change made to the collaboration material to remove local or sensitive details, so a reader can tell what is original and what was altered.
 
-## What was redacted
+The transcript, the hook log and `history.md` use the product's earlier name, PaymentLens, and were not changed when the product was renamed to Optic by Nymbus.
 
+## What was redacted
 | File | What | Replaced with | Count | When |
 |---|---|---|---|---|
 | `session-log.jsonl` | Local project directory in the `cwd` field of every hook payload (a Windows path containing the local account name) | `<PROJECT_DIR>` | 29 of 29 entries | 2026-12-14, one-off find and replace |

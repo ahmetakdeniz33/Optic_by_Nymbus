@@ -1,4 +1,4 @@
-# PaymentLens — Technical Steering
+# Optic by Nymbus — Technical Steering
 
 ## Stack
 - Next.js 14 App Router (no src/ directory)
