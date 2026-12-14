@@ -45,3 +45,10 @@ smoke-out.txt
 
 shots-out.txt
 push-out.txt
+
+# raw Kiro chat exports: unredacted, never commit (see docs/collaboration/REDACTIONS.md)
+kiro-session-*/
+kiro-session-*.zip
+sess_*/
+sub-executions/
+messages.jsonl
